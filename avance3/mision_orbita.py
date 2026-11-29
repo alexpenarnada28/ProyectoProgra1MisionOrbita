@@ -379,6 +379,7 @@ def mostrar_reporte(mision, bitacora):
         for actividad in bitacora_ordenada:
             print(f"#{actividad[BIT_NUMERO]} {actividad[BIT_ACTIVIDAD]} - {actividad[BIT_PUNTOS]} puntos")
 
+
 def linea_mision(mision):
     return f"#{mision[MIS_NUMERO]} {mision[MIS_NOMBRE]} | {mision[MIS_DESTINO]} | {mision[MIS_RESULTADO]} | {mision[MIS_PUNTOS]} puntos"
 
@@ -430,5 +431,14 @@ def main():
             print("Opción no válida ")
 
 
+def mostrar_menu_principal():
+    print("===== MISIÓN ÓRBITA =====")
+    print("1. Planificar y ejecutar una misión")
+    print("2. Ver historial de misiones")
+    print("3. Salir")
+
 if __name__ == "__main__":
     main()
+   
+    while menu_activo:
+        mostrar_menu_principal()
