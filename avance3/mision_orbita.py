@@ -85,7 +85,7 @@ def ejecutar_mision(numero):
             bitacora = explorar(disponibles)
             puntos = calcular_puntos(bitacora)
             mostrar_resumen_exploracion(bitacora, disponibles)
-            estado = evaluar_regreso(disponibles, dias_viaje, cantidad_tripulantes)
+            estado = regresar(disponibles, dias_viaje, cantidad_tripulantes)
 
         else:
             print("Lanzamiento no autorizado. La misión debe ser revisada.")
@@ -285,7 +285,7 @@ def obtener_limitantes(dias_por_recurso, minimo):
             limitantes.append(RECURSOS_VITALES[i])
     return limitantes
 
-def evaluar_regreso(recursos, dias_viaje, tripulantes):
+def regresar(recursos, dias_viaje, tripulantes):
     consumo = calcular_consumo_diario(tripulantes)
 
     if puede_regresar(recursos, dias_viaje):
