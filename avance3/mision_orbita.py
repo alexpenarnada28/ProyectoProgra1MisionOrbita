@@ -22,6 +22,31 @@ REALIZAR_OBSERVACION_ENERGIA = 5
 PUNTOS_ANALIZAR_TERRENO = 10
 PUNTOS_RECOLECTAR_MUESTRA = 20
 PUNTOS_REALIZAR_OBSERVACION = 8
+PUNTOS_SOBREVOLAR = 25
+MIS_NUMERO = 0
+MIS_NOMBRE = 1
+MIS_DESTINO = 2
+MIS_RESULTADO = 3
+MIS_PUNTOS = 4
+BIT_NUMERO = 0
+BIT_ACTIVIDAD = 1
+BIT_PUNTOS = 2
+ACT_NOMBRE = 0
+ACT_COMBUSTIBLE = 1
+ACT_ENERGIA = 2
+ACT_PROVISIONES = 3
+ACT_PUNTOS = 4
+SOBREVOLAR_COMBUSTIBLE = 15
+SOBREVOLAR_ENERGIA = 3
+ACTIVIDADES = (
+        ("Analizar terreno", 0, ANALIZAR_TERRENO_ENERGIA, 0,
+        PUNTOS_ANALIZAR_TERRENO),
+        ("Recolectar muestra", 0, RECOLECTAR_MUESTRA_ENERGIA,
+        RECOLECTAR_MUESTRA_PROVISIONES, PUNTOS_RECOLECTAR_MUESTRA),
+        ("Realizar observación", 0, REALIZAR_OBSERVACION_ENERGIA, 0,
+        PUNTOS_REALIZAR_OBSERVACION),
+        ("Sobrevolar la zona", SOBREVOLAR_COMBUSTIBLE,
+        SOBREVOLAR_ENERGIA, 0, PUNTOS_SOBREVOLAR))
 
 
 
@@ -29,6 +54,7 @@ PUNTOS_REALIZAR_OBSERVACION = 8
 
 def ejecutar_mision(numero):
     print("=== PLANIFICACIÓN ===")
+    bitacora = []
 
     nombre_mision = input("Nombre de la misión: ")
     cantidad_tripulantes = int(input("Cantidad de tripulantes: "))
@@ -38,7 +64,7 @@ def ejecutar_mision(numero):
 
     if opcion_destino < 1 or opcion_destino > len(DESTINOS):
         print("Opción de destino no válida. La misión no puede planificarse.")
-        return None
+        mision = [numero, nombre_mision, "Ninguno", "No planificada", 0]
     else:
         destino = DESTINOS[opcion_destino - 1]
         nombre_destino = destino[0]
@@ -53,8 +79,11 @@ def ejecutar_mision(numero):
             print("Lanzamiento autorizado.")
             print("=== VIAJE DE IDA ===")
             disponibles = viajar_al_destino(disponibles, dias_viaje, cantidad_tripulantes)
+            print(f"La nave llegó a {nombre_destino} en {dias_viaje} días.")
             mostrar_recursos(disponibles)
-            disponibles, puntos = explorar_destino(disponibles)
+            bitacora = explorar(disponibles)
+            puntos = calcular_puntos(bitacora)
+            mostrar_resumen_exploracion(bitacora, disponibles)
             estado = evaluar_regreso(disponibles, dias_viaje, cantidad_tripulantes)
 
         else:
@@ -62,7 +91,9 @@ def ejecutar_mision(numero):
             estado = "Lanzamiento no autorizado"
             puntos = 0
 
-        return f"Misión {numero} | {nombre_mision} | {nombre_destino} | {estado} | Puntos: {puntos}"
+        mision = [numero, nombre_mision, nombre_destino, estado, puntos]
+
+    return mision
 
 
 def mostrar_destinos():
@@ -153,25 +184,127 @@ def mostrar_recursos(recursos):
         print(f" {nombre_recursos}: {recursos[i]}")
 
 
-def explorar_destino(recursos):
-    print("Exploración científica pendiente.")
-    # TODO: integrar el menú del ejercicio 7, descontar recursos y sumar puntos.
+def mostrar_menu_actividades():
+    for i in range(len(ACTIVIDADES)):
+        actividad = ACTIVIDADES[i]
+        print(f"{i + 1}. {actividad[ACT_NOMBRE]}")
+    print(f"{len(ACTIVIDADES) + 1}. Finalizar exploración")
+
+
+def explorar(recursos):
+    print("=== EXPLORACIÓN ===")
+    bitacora = []
+    exploracion_activa = True
+
+    while exploracion_activa:
+        mostrar_menu_actividades()
+        opcion = int(input("Seleccione una actividad: "))
+
+        if opcion == len(ACTIVIDADES) + 1:
+            print("Exploración finalizada por la tripulación.")
+            exploracion_activa = False
+
+        elif opcion >= 1 and opcion <= len(ACTIVIDADES):
+            actividad = ACTIVIDADES[opcion - 1]
+
+            if (recursos[COMBUSTIBLE] >= actividad[ACT_COMBUSTIBLE]
+                    and recursos[ENERGIA] >= actividad[ACT_ENERGIA]
+                    and recursos[PROVISIONES] >= actividad[ACT_PROVISIONES]):
+                recursos[COMBUSTIBLE] -= actividad[ACT_COMBUSTIBLE]
+                recursos[ENERGIA] -= actividad[ACT_ENERGIA]
+                recursos[PROVISIONES] -= actividad[ACT_PROVISIONES]
+
+                fila = [len(bitacora) + 1,
+                        actividad[ACT_NOMBRE],
+                        actividad[ACT_PUNTOS]]
+                bitacora.append(fila)
+
+                print(f"Actividad realizada: {actividad[ACT_NOMBRE]}. "
+                      f"Puntos obtenidos: {actividad[ACT_PUNTOS]}")
+            else:
+                print("Recursos insuficientes para realizar la actividad. "
+                      "La exploración finaliza.")
+                exploracion_activa = False
+
+        else:
+            print("Opción no válida.")
+
+    return bitacora
+
+
+def calcular_puntos(bitacora):
     puntos = 0
-    return recursos, puntos
+    for actividad in bitacora:
+        puntos = puntos + actividad[BIT_PUNTOS]
+    return puntos
+
+
+def contar_actividad(bitacora, nombre_actividad):
+    cantidad = 0
+    for actividad in bitacora:
+        if actividad[BIT_ACTIVIDAD] == nombre_actividad:
+            cantidad = cantidad + 1
+    return cantidad
+
+
+def mostrar_resumen_exploracion(bitacora, recursos):
+    print(f"Actividades realizadas: {len(bitacora)}")
+    muestras = contar_actividad(bitacora, "Recolectar muestra")
+    print(f"Muestras recolectadas: {muestras}")
+    puntos = calcular_puntos(bitacora)
+    print(f"Puntos científicos: {puntos}")
+    mostrar_recursos(recursos)
+
+
+def puede_regresar(recursos, dias_viaje):
+    combustible_necesario = dias_viaje * COMBUSTIBLE_REQUERIDO_DIARIO
+    puede = recursos[COMBUSTIBLE] >= combustible_necesario
+    return puede
 
 
 def evaluar_regreso(recursos, dias_viaje, tripulantes):
-    # TODO: integrar el ejercicio 8 y devolver el desenlace de la tripulación.
-    estado = "Regreso pendiente de evaluar"
-    print(estado)
+    if puede_regresar(recursos, dias_viaje):
+        print("Hay combustible suficiente para intentar el regreso.")
+    else:
+        print("No hay combustible suficiente para iniciar el regreso.")
+
+    estado = "Regreso pendiente de simular"
     return estado
+
+
+def simular_trayecto(recursos, dias, tripulantes):
+    consumo = calcular_consumo_diario(tripulantes)
+    dias_completados = 0
+    trayecto_activo = True
+
+    while dias_completados < dias and trayecto_activo:
+        if recursos_alcanzan(recursos, consumo):
+            for i in range(len(RECURSOS)):
+                recursos[i] = recursos[i] - consumo[i]
+
+            dias_completados = dias_completados + 1
+            print(
+                f"Día {dias_completados} | "
+                f"Combustible: {recursos[COMBUSTIBLE]} | "
+                f"Oxígeno: {recursos[OXIGENO]} | "
+                f"Energía: {recursos[ENERGIA]} | "
+                f"Provisiones: {recursos[PROVISIONES]}"
+            )
+        else:
+            trayecto_activo = False
+
+    return dias_completados
+
+
+def linea_mision(mision):
+    return f"#{mision[MIS_NUMERO]} {mision[MIS_NOMBRE]} | {mision[MIS_DESTINO]} | {mision[MIS_RESULTADO]} | {mision[MIS_PUNTOS]} puntos"
 
 
 def mostrar_historial(historial):
     if not historial:
         print("Todavía no hay misiones registradas.")
     for resultado in historial:
-        print(resultado)
+        print(linea_mision(resultado))
 
 
 def main():
