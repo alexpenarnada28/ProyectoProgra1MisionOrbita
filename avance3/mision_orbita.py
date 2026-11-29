@@ -10,6 +10,7 @@ PROVISIONES_RESERVA = 3
 TRAMOS_VIAJES = 2
 DESTINOS = (("Luna", 3), ("Marte", 5), ("Europa", 7))
 RECURSOS = ("combustible", "oxígeno", "energía", "provisiones")
+RECURSOS_VITALES = ("oxígeno", "energía", "provisiones")
 COMBUSTIBLE = 0
 OXIGENO = 1
 ENERGIA = 2
@@ -261,9 +262,30 @@ def puede_regresar(recursos, dias_viaje):
     puede = recursos[COMBUSTIBLE] >= combustible_necesario
     return puede
 
+def calcular_supervivencia(recursos, tripulantes):
+    dias_por_recurso = []
+    dias_oxigeno = recursos[OXIGENO] // (
+        tripulantes * OXIGENO_REQUERIDO_DIARIO
+    )
+    dias_energia = recursos[ENERGIA] // ENERGIA_REQUERIDA_DIARIA
+    dias_provisiones = recursos[PROVISIONES] // (
+        tripulantes * PROVISIONES_CONSUMO_DIARIO
+    )
+
+    dias_por_recurso.append(dias_oxigeno)
+    dias_por_recurso.append(dias_energia)
+    dias_por_recurso.append(dias_provisiones)
+    return dias_por_recurso
+
+
+def obtener_limitantes(dias_por_recurso, minimo):
+    limitantes = []
+    for i in range(len(dias_por_recurso)):
+        if dias_por_recurso[i] == minimo:
+            limitantes.append(RECURSOS_VITALES[i])
+    return limitantes
 
 def evaluar_regreso(recursos, dias_viaje, tripulantes):
-    
     consumo = calcular_consumo_diario(tripulantes)
 
     if puede_regresar(recursos, dias_viaje):
@@ -272,13 +294,10 @@ def evaluar_regreso(recursos, dias_viaje, tripulantes):
         )
 
         if dias_completados == dias_viaje:
-
             print("La tripulación regresó exitosamente a la Tierra.")
             mostrar_recursos(recursos)
             estado = "Regreso exitoso"
-
         else:
-
             print(
                 f"El regreso se interrumpió en el día "
                 f"{dias_completados + 1}."
@@ -288,17 +307,25 @@ def evaluar_regreso(recursos, dias_viaje, tripulantes):
                 if recursos[i] < consumo[i]:
                     print(f"Recurso insuficiente: {RECURSOS[i]}")
 
-
             print("La tripulación no completó el regreso.")
             estado = "Regreso interrumpido"
 
-
     else:
-        print("No hay combustible suficiente para iniciar el regreso.")
-        estado = "Regreso pendiente de evaluar"
+        print("La tripulación quedó varada en el destino.")
+        dias_por_recurso = calcular_supervivencia(recursos, tripulantes)
+
+        for i in range(len(RECURSOS_VITALES)):
+            print(f"Días por {RECURSOS_VITALES[i]}: {dias_por_recurso[i]}")
+
+        minimo = min(dias_por_recurso)
+        limitantes = obtener_limitantes(dias_por_recurso, minimo)
+        texto_limitantes = ", ".join(limitantes)
+
+        print(f"Supervivencia estimada: {minimo} días")
+        print(f"Recurso(s) limitante(s): {texto_limitantes}")
+        estado = "Tripulación varada"
 
     return estado
-
 
 def simular_trayecto(recursos, dias, tripulantes):
     consumo = calcular_consumo_diario(tripulantes)
