@@ -263,12 +263,40 @@ def puede_regresar(recursos, dias_viaje):
 
 
 def evaluar_regreso(recursos, dias_viaje, tripulantes):
+    
+    consumo = calcular_consumo_diario(tripulantes)
+
     if puede_regresar(recursos, dias_viaje):
-        print("Hay combustible suficiente para intentar el regreso.")
+        dias_completados = simular_trayecto(
+            recursos, dias_viaje, tripulantes
+        )
+
+        if dias_completados == dias_viaje:
+
+            print("La tripulación regresó exitosamente a la Tierra.")
+            mostrar_recursos(recursos)
+            estado = "Regreso exitoso"
+
+        else:
+
+            print(
+                f"El regreso se interrumpió en el día "
+                f"{dias_completados + 1}."
+            )
+
+            for i in range(len(RECURSOS)):
+                if recursos[i] < consumo[i]:
+                    print(f"Recurso insuficiente: {RECURSOS[i]}")
+
+
+            print("La tripulación no completó el regreso.")
+            estado = "Regreso interrumpido"
+
+
     else:
         print("No hay combustible suficiente para iniciar el regreso.")
+        estado = "Regreso pendiente de evaluar"
 
-    estado = "Regreso pendiente de simular"
     return estado
 
 
