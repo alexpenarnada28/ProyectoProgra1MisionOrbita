@@ -89,7 +89,7 @@ def ejecutar_mision(numero):
 
         else:
             print("Lanzamiento no autorizado. La misión debe ser revisada.")
-            estado = "Lanzamiento no autorizado"
+            estado = "No autorizada"
             puntos = 0
 
         mision = [numero, nombre_mision, nombre_destino, estado, puntos]
@@ -130,20 +130,27 @@ def calcular_requeridos(dias_viaje, tripulantes):
     return requeridos
 
 
-def mostrar_resumen(nombre_mision,nombre_destino,dias_viaje,tripulantes,disponibles,requeridos):
-    
-    print(f"Misión: {nombre_mision} ")
-    print(f"Destino: {nombre_destino} ")
-    print(f"Duración del viaje de ida: {dias_viaje} días ")
-    print(f"Tripulantes: {tripulantes} ")
+def mostrar_resumen(nombre_mision, nombre_destino, dias_viaje,
+                    tripulantes, disponibles, requeridos):
+    print(f"Misión: {nombre_mision}")
+    print(f"Destino: {nombre_destino}")
+    print(f"Duración del viaje de ida: {dias_viaje} días")
+    print(f"Tripulantes: {tripulantes}")
 
-    for i in range (len(RECURSOS)):
-            recuersos = RECURSOS [i].capitalize()
-            print(recuersos, "Disponibles:", disponibles[i], "Requeridos:", requeridos[i])
-    margen_combustible = disponibles[0] - requeridos[0]
-    print("Margen adicional de combustible:", margen_combustible)
-    if margen_combustible < 10:
-     print("Advertencia: el margen de combustible es menor que 10.")
+    for i in range(len(RECURSOS)):
+        nombre_recurso = RECURSOS[i].capitalize()
+        print(
+            f"{nombre_recurso}: disponible {disponibles[i]} | "
+            f"requerido {requeridos[i]}"
+        )
+
+    margen_combustible = (
+        disponibles[COMBUSTIBLE] - requeridos[COMBUSTIBLE]
+    )
+    print(f"Margen adicional de combustible: {margen_combustible} unidades")
+
+    if margen_combustible < LIMITE_ADVERTENCIA:
+        print("Advertencia: el margen adicional de combustible es bajo.")
 
 
 def autorizar_lanzamiento(disponible,requerido):
@@ -180,9 +187,9 @@ def viajar_al_destino(recursos, dias_viaje, tripulantes):
 
 def mostrar_recursos(recursos):
     print("Recursos restantes:")
-    for i in range (len(RECURSOS)):
-        nombre_recursos  = RECURSOS[i].capitalize()
-        print(f" {nombre_recursos}: {recursos[i]}")
+    for i in range(len(RECURSOS)):
+        nombre_recurso = RECURSOS[i].capitalize()
+        print(f"- {nombre_recurso}: {recursos[i]} unidades")
 
 
 def mostrar_menu_actividades():
@@ -409,10 +416,7 @@ def main():
     menu_activo = True
 
     while menu_activo:
-        print("\n=== MISIÓN ÓRBITA ===")
-        print("1. Iniciar misión")
-        print("2. Mostrar historial")
-        print("3. Salir ")
+        mostrar_menu_principal()
 
         opcion = input("Seleccione una opción: ")
 
@@ -425,10 +429,10 @@ def main():
             mostrar_historial(historial)
 
         elif opcion == "3":
-            print("Fin del programa.")
+            print("Fin del sistema Misión Órbita.")
             menu_activo = False
         else:
-            print("Opción no válida ")
+            print("Opción no válida.")
 
 
 def mostrar_menu_principal():
@@ -437,8 +441,4 @@ def mostrar_menu_principal():
     print("2. Ver historial de misiones")
     print("3. Salir")
 
-if __name__ == "__main__":
-    main()
-   
-    while menu_activo:
-        mostrar_menu_principal()
+main()
