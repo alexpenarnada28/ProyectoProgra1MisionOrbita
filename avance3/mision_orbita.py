@@ -93,7 +93,7 @@ def ejecutar_mision(numero):
             puntos = 0
 
         mision = [numero, nombre_mision, nombre_destino, estado, puntos]
-
+    mostrar_reporte(mision, bitacora)
     return mision
 
 
@@ -262,6 +262,7 @@ def puede_regresar(recursos, dias_viaje):
     puede = recursos[COMBUSTIBLE] >= combustible_necesario
     return puede
 
+
 def calcular_supervivencia(recursos, tripulantes):
     dias_por_recurso = []
     dias_oxigeno = recursos[OXIGENO] // (
@@ -284,6 +285,7 @@ def obtener_limitantes(dias_por_recurso, minimo):
         if dias_por_recurso[i] == minimo:
             limitantes.append(RECURSOS_VITALES[i])
     return limitantes
+
 
 def regresar(recursos, dias_viaje, tripulantes):
     consumo = calcular_consumo_diario(tripulantes)
@@ -327,7 +329,9 @@ def regresar(recursos, dias_viaje, tripulantes):
 
     return estado
 
+
 def simular_trayecto(recursos, dias, tripulantes):
+
     consumo = calcular_consumo_diario(tripulantes)
     dias_completados = 0
     trayecto_activo = True
@@ -351,15 +355,52 @@ def simular_trayecto(recursos, dias, tripulantes):
     return dias_completados
 
 
+def obtener_puntos_actividad(actividad):
+    return actividad[BIT_PUNTOS]
+
+
+def ordenar_bitacora(bitacora):
+    bitacora_ordenada = sorted(bitacora, key=obtener_puntos_actividad, reverse=True)
+    return bitacora_ordenada
+
+
+def mostrar_reporte(mision, bitacora):
+    print("=== REPORTE FINAL ===")
+    print(f"Misión: {mision[MIS_NOMBRE]}")
+    print(f"Destino: {mision[MIS_DESTINO]}")
+    print(f"Resultado: {mision[MIS_RESULTADO]}")
+    print(f"Puntos científicos: {mision[MIS_PUNTOS]}")
+    print("Bitácora de exploración (de mayor a menor puntaje):")
+
+    if not bitacora:
+        print("Sin actividades registradas.")
+    else:
+        bitacora_ordenada = ordenar_bitacora(bitacora)
+        for actividad in bitacora_ordenada:
+            print(f"#{actividad[BIT_NUMERO]} {actividad[BIT_ACTIVIDAD]} - {actividad[BIT_PUNTOS]} puntos")
+
 def linea_mision(mision):
     return f"#{mision[MIS_NUMERO]} {mision[MIS_NOMBRE]} | {mision[MIS_DESTINO]} | {mision[MIS_RESULTADO]} | {mision[MIS_PUNTOS]} puntos"
 
 
+def obtener_puntos_mision(mision):
+    return mision[MIS_PUNTOS]
+
+
+def ordenar_historial(historial):
+    historial_ordenado = sorted(historial, key=obtener_puntos_mision, reverse=True)
+    return historial_ordenado
+
+
 def mostrar_historial(historial):
+    print("=== HISTORIAL DE MISIONES ===")
+
     if not historial:
-        print("Todavía no hay misiones registradas.")
-    for resultado in historial:
-        print(linea_mision(resultado))
+        print("No hay misiones registradas.")
+    else:
+        historial_ordenado = ordenar_historial(historial)
+        for mision in historial_ordenado:
+            print(linea_mision(mision))
 
 
 def main():
