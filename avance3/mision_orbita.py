@@ -1,3 +1,20 @@
+# =============================================================================
+# Proyecto: Sistema Integrado Misión Órbita
+# Archivo: mision_orbita.py
+# Curso: SOFT-01 - Principios de Programación 1
+# Sección: [indicar sección]
+# Integrante: Gerald Alexander Peñaranda Pereira
+# Fecha: [indicar fecha]
+# Versión: 1.0
+#
+# Descripción:
+# Programa de consola para planificar y ejecutar misiones espaciales.
+# Calcula los recursos, autoriza el lanzamiento, simula el viaje,
+# registra actividades de exploración y determina el resultado del regreso
+# o la supervivencia de la tripulación.
+#
+# Trabajo individual, componentes A-F.
+# =============================================================================
 
 COMBUSTIBLE_REQUERIDO_DIARIO = 8
 COMBUSTIBLE_RESERVA = 10
@@ -48,9 +65,6 @@ ACTIVIDADES = (
         PUNTOS_REALIZAR_OBSERVACION),
         ("Sobrevolar la zona", SOBREVOLAR_COMBUSTIBLE,
         SOBREVOLAR_ENERGIA, 0, PUNTOS_SOBREVOLAR))
-
-
-
 
 
 def ejecutar_mision(numero):
