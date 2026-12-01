@@ -2,9 +2,9 @@
 # Proyecto: Sistema Integrado Misión Órbita
 # Archivo: mision_orbita.py
 # Curso: SOFT-01 - Principios de Programación 1
-# Sección: [indicar sección]
+# Sección: SCV 3 / SCV6
 # Integrante: Gerald Alexander Peñaranda Pereira
-# Fecha: [indicar fecha]
+# Fecha: 01 diciembre 2026
 # Versión: 1.0
 #
 # Descripción:
@@ -68,14 +68,14 @@ ACTIVIDADES = (
 
 
 def ejecutar_mision(numero):
-    print("=== PLANIFICACIÓN ===")
+    print("\n=== PLANIFICACIÓN ===")
     bitacora = []
 
     nombre_mision = input("Nombre de la misión: ")
     cantidad_tripulantes = int(input("Cantidad de tripulantes: "))
 
     mostrar_destinos()
-    opcion_destino = int(input("Seleccione un destino: "))
+    opcion_destino = int(input("\nSeleccione un destino: "))
 
     if opcion_destino < 1 or opcion_destino > len(DESTINOS):
         print("Opción de destino no válida. La misión no puede planificarse.")
@@ -91,8 +91,8 @@ def ejecutar_mision(numero):
         mostrar_resumen (nombre_mision,nombre_destino,dias_viaje,cantidad_tripulantes,disponibles,requeridos)
         lanzamiento_autorizado = autorizar_lanzamiento(disponibles, requeridos)
         if lanzamiento_autorizado:
-            print("Lanzamiento autorizado.")
-            print("=== VIAJE DE IDA ===")
+            print("\nLanzamiento autorizado.")
+            print("\n=== VIAJE DE IDA ===")
             disponibles = viajar_al_destino(disponibles, dias_viaje, cantidad_tripulantes)
             print(f"La nave llegó a {nombre_destino} en {dias_viaje} días.")
             mostrar_recursos(disponibles)
@@ -102,7 +102,7 @@ def ejecutar_mision(numero):
             estado = regresar(disponibles, dias_viaje, cantidad_tripulantes)
 
         else:
-            print("Lanzamiento no autorizado. La misión debe ser revisada.")
+            print("\nLanzamiento no autorizado. La misión debe ser revisada.")
             estado = "No autorizada"
             puntos = 0
 
@@ -113,7 +113,7 @@ def ejecutar_mision(numero):
 
 def mostrar_destinos():
 
-    print("Destinos disponibles:")
+    print("\nDestinos disponibles:")
 
     for i in range(len(DESTINOS)):
         destino = DESTINOS[i]
@@ -121,6 +121,7 @@ def mostrar_destinos():
 
 
 def leer_recursos():
+    print("\nRecursos disponibles:")
     disponibles = []
 
     for recurso in RECURSOS:
@@ -146,10 +147,12 @@ def calcular_requeridos(dias_viaje, tripulantes):
 
 def mostrar_resumen(nombre_mision, nombre_destino, dias_viaje,
                     tripulantes, disponibles, requeridos):
+    print("\nResumen de la misión:")
     print(f"Misión: {nombre_mision}")
     print(f"Destino: {nombre_destino}")
     print(f"Duración del viaje de ida: {dias_viaje} días")
     print(f"Tripulantes: {tripulantes}")
+    print("\nRecursos disponibles y requeridos:")
 
     for i in range(len(RECURSOS)):
         nombre_recurso = RECURSOS[i].capitalize()
@@ -161,7 +164,7 @@ def mostrar_resumen(nombre_mision, nombre_destino, dias_viaje,
     margen_combustible = (
         disponibles[COMBUSTIBLE] - requeridos[COMBUSTIBLE]
     )
-    print(f"Margen adicional de combustible: {margen_combustible} unidades")
+    print(f"\nMargen adicional de combustible: {margen_combustible} unidades")
 
     if margen_combustible < LIMITE_ADVERTENCIA:
         print("Advertencia: el margen adicional de combustible es bajo.")
@@ -200,7 +203,7 @@ def viajar_al_destino(recursos, dias_viaje, tripulantes):
 
 
 def mostrar_recursos(recursos):
-    print("Recursos restantes:")
+    print("\nRecursos restantes:")
     for i in range(len(RECURSOS)):
         nombre_recurso = RECURSOS[i].capitalize()
         print(f"- {nombre_recurso}: {recursos[i]} unidades")
@@ -214,13 +217,13 @@ def mostrar_menu_actividades():
 
 
 def explorar(recursos):
-    print("=== EXPLORACIÓN ===")
+    print("\n=== EXPLORACIÓN ===")
     bitacora = []
     exploracion_activa = True
 
     while exploracion_activa:
         mostrar_menu_actividades()
-        opcion = int(input("Seleccione una actividad: "))
+        opcion = int(input("\nSeleccione una actividad: "))
 
         if opcion == len(ACTIVIDADES) + 1:
             print("Exploración finalizada por la tripulación.")
@@ -386,12 +389,12 @@ def ordenar_bitacora(bitacora):
 
 
 def mostrar_reporte(mision, bitacora):
-    print("=== REPORTE FINAL ===")
+    print("\n=== REPORTE FINAL ===")
     print(f"Misión: {mision[MIS_NOMBRE]}")
     print(f"Destino: {mision[MIS_DESTINO]}")
     print(f"Resultado: {mision[MIS_RESULTADO]}")
     print(f"Puntos científicos: {mision[MIS_PUNTOS]}")
-    print("Bitácora de exploración (de mayor a menor puntaje):")
+    print("\nBitácora de exploración (de mayor a menor puntaje):")
 
     if not bitacora:
         print("Sin actividades registradas.")
@@ -415,7 +418,7 @@ def ordenar_historial(historial):
 
 
 def mostrar_historial(historial):
-    print("=== HISTORIAL DE MISIONES ===")
+    print("\n=== HISTORIAL DE MISIONES ===")
 
     if not historial:
         print("No hay misiones registradas.")
@@ -432,7 +435,7 @@ def main():
     while menu_activo:
         mostrar_menu_principal()
 
-        opcion = input("Seleccione una opción: ")
+        opcion = input("\nSeleccione una opción: ")
 
         if opcion == "1":
             resultado = ejecutar_mision(len(historial) + 1)
@@ -450,7 +453,7 @@ def main():
 
 
 def mostrar_menu_principal():
-    print("===== MISIÓN ÓRBITA =====")
+    print("\n===== MISIÓN ÓRBITA =====")
     print("1. Planificar y ejecutar una misión")
     print("2. Ver historial de misiones")
     print("3. Salir")
